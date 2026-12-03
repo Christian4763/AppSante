@@ -169,7 +169,7 @@ public class Medecin {
         }
     }
 
-    public static Medecin findById(int id) throws Exception {
+    public static Medecin selectById(int id) throws Exception {
         Medecin resultat = null;
         Connection connexion = null;
 
@@ -253,6 +253,49 @@ public class Medecin {
                     rs.getString("adresse"),
                     specialites
                 );
+                liste.add(cl);
+            }
+            return liste;
+        } catch (Exception e) {
+            throw e;
+        }finally{
+            if(connexion != null){
+                connexion.close();
+            }
+        }
+    }
+
+    public static Vector<Medecin> selectByFilter(Filtre filtre) throws Exception {
+        Connection connexion = null;
+        String sql = "SELECT m.* FROM t_medecin m "
+                + "JOIN t_medecin_spe ms ON m.id = ms.id_medecin "
+                + "JOIN t_specialite s ON ms.id_specialite = s.id "
+                + "WHERE 1 = 1 ";
+        if(filtre.getNom() != null && !filtre.getNom().trim().isEmpty()) {
+            sql += " AND m.nom LIKE ?";
+        }
+        if (filtre.getSpecialites() != null && !filtre.getSpecialites().isEmpty()) {
+            sql += " AND s.id IN (";
+            for (int i = 0; i < filtre.getSpecialites().size(); i++) {
+                sql += "?";
+                if (i < filtre.getSpecialites().size() - 1) {
+                    sql += ",";
+                }
+            }
+            sql += ")";
+        }
+        sql += "GROUP BY m.id ORDER BY m.id";
+        Vector<Medecin> liste = new Vector<Medecin>();
+        try {
+            connexion = util.Utildb.connexion();
+            PreparedStatement p = connexion.prepareStatement(sql);
+            p.setString(1, "%" + filtre.getNom() + "%");
+            for (int i = 0; i < filtre.getSpecialites().size(); i++) {
+                p.setInt(i + 2, filtre.getSpecialites().get(i).getId());
+            }
+            ResultSet rs = p.executeQuery();
+            while(rs.next()){
+                Medecin cl = selectById(rs.getInt("id"));
                 liste.add(cl);
             }
             return liste;

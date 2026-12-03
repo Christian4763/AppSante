@@ -34,6 +34,30 @@ public class Specialite {
         System.out.println("____________________________________");
     }
 
+    public void save() throws Exception{
+        Connection connexion = null;
+        String sql = "insert into t_specialite (id, libelle) "
+                + "values (?, ?)";
+      
+        try {
+            connexion = util.Utildb.connexion();
+            PreparedStatement p = connexion.prepareStatement(sql);
+            p.setInt(1, (select().size()+1));
+            p.setString(2, this.getLibelle());
+            p.executeUpdate();
+            connexion.commit();
+        } catch (Exception e) {
+            if(connexion != null){
+                connexion.rollback();
+            }
+            throw e;
+        }finally{
+            if(connexion != null){
+                connexion.close();
+            }
+        }
+    }
+
     public static Vector<Specialite> select() throws Exception{
         Connection connexion = null;
         String sql = "select * from t_specialite";
@@ -59,22 +83,23 @@ public class Specialite {
         }
     }
 
-    public void save() throws Exception{
+    public static Vector<Specialite> viewDispo() throws Exception{
         Connection connexion = null;
-        String sql = "insert into t_specialite (id, libelle) "
-                + "values (?, ?)";
-      
+        String sql = "select * from t_spe_dispo";
+        Vector<Specialite> liste = new Vector<Specialite>();
         try {
             connexion = util.Utildb.connexion();
             PreparedStatement p = connexion.prepareStatement(sql);
-            p.setInt(1, (select().size()+1));
-            p.setString(2, this.getLibelle());
-            p.executeUpdate();
-            connexion.commit();
-        } catch (Exception e) {
-            if(connexion != null){
-                connexion.rollback();
+            ResultSet rs = p.executeQuery();
+            while(rs.next()){
+                Specialite cl = new Specialite(
+                    rs.getInt("id"),
+                    rs.getString("libelle")
+                );
+                liste.add(cl);
             }
+            return liste;
+        } catch (Exception e) {
             throw e;
         }finally{
             if(connexion != null){
@@ -82,5 +107,6 @@ public class Specialite {
             }
         }
     }
+
 
 }

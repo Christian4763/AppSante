@@ -28,6 +28,31 @@ pageContext.setAttribute("compte", String.valueOf(medecins.size()));
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
                     <input type="text" id="filtre" placeholder="Rechercher un médecin ou une spécialité" aria-label="Rechercher un médecin ou une spécialité">
                 </div>
+                <div class="recherche-champ">
+                    <form action="" method="get">
+                        <input type="hidden" name="action" value="F">
+                        <input type="text" placeholder="Rechercher nom du médecin" aria-label="Rechercher un médecin" name="nom">
+                        <div class="specilite-filter-box" id="specilite-filter-box">
+                            <label for="specilite-filter">Filtrer par spécialité :</label>
+                                <% 
+                                List<Specialite> specialites = (List<Specialite>) request.getAttribute("specialites_disponibles");
+                                if (specialites != null) {
+                                    for (Specialite s : specialites) { 
+                                %>
+                                    <label class="specialite-filter-item">
+                                        <input type="checkbox" name="specialites" value="<%= s.getId() %>">
+                                        <span><%= esc(s.getLibelle()) %></span>
+                                    </label>
+                                <% 
+                                    } 
+                                } 
+                                %>
+                        </div>
+                        <div class="filter-button">
+                        <input type="submit" value="Filtrer">
+                        </div>
+                    </form>
+                </div>
                 <a class="btn" href="<%= ctx %>/Medecin/medecin?action=S">Nouveau médecin</a>
             </div>
 

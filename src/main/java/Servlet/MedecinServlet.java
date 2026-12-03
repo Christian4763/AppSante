@@ -13,6 +13,7 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import modele.Specialite;
 import modele.Medecin;
+import modele.Filtre;
 
 public class MedecinServlet extends HttpServlet {
 
@@ -66,11 +67,32 @@ public class MedecinServlet extends HttpServlet {
         }
         else if ("L".equals(action)) {
             try{
+                req.setAttribute("specialites_disponibles", Specialite.viewDispo());
                 req.setAttribute("medecins", Medecin.select());
                 req.getRequestDispatcher("liste.jsp").forward(req, res);
             } 
             catch(Exception e){
                 throw new ServletException("Erreur lors de la recuperation des medecins", e); 
+            }
+        }
+        else if ("F".equals(action)) {
+            String nom = req.getParameter("nom");
+            String[] spe = req.getParameterValues("specialites");
+            List<Specialite> specialites = new Vector<>();
+            if (spe != null) {
+                for (String idSpe : spe) {
+                    Specialite s = new Specialite(Integer.parseInt(idSpe));
+                    specialites.add(s);
+                }
+            }
+            Filtre filtre = new Filtre(nom, specialites);
+            try{
+                req.setAttribute("specialites_disponibles", Specialite.viewDispo());
+                req.setAttribute("medecins", Medecin.selectByFilter(filtre));
+                req.getRequestDispatcher("liste.jsp").forward(req, res);
+            } 
+            catch(Exception e){
+                throw new ServletException("Erreur lors de la recuperation des medecins filtrés", e); 
             }
         }
     }
