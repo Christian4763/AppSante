@@ -33,7 +33,13 @@ pageContext.setAttribute("compte", String.valueOf(medecins.size()));
 
             <div class="panneau">
                 <div class="tableau-wrap">
-                    <table class="tableau">
+                    <table class="tableau tableau-medecins">
+                        <colgroup>
+                            <col style="width: 28%">
+                            <col style="width: 12%">
+                            <col style="width: 40%">
+                            <col style="width: 20%">
+                        </colgroup>
                         <thead>
                             <tr><th>Nom</th><th>Genre</th><th>Spécialités</th><th>Téléphone</th></tr>
                         </thead>
@@ -57,9 +63,19 @@ pageContext.setAttribute("compte", String.valueOf(medecins.size()));
                                 <td>
                                     <% if (specs == null || specs.isEmpty()) { %>
                                         <span class="discret">—</span>
-                                    <% } else { for (Specialite s : specs) { %>
-                                        <span class="puce"><%= esc(s.getLibelle()) %></span>
-                                    <% } } %>
+                                    <% } else {
+                                        int rang = 0;
+                                        int visibles = 2;
+                                    %>
+                                        <div class="specs">
+                                        <% for (Specialite s : specs) { %>
+                                            <span class="puce<%= rang >= visibles ? " puce-cachee" : "" %>"><%= esc(s.getLibelle()) %></span>
+                                        <% rang++; } %>
+                                        <% if (specs.size() > visibles) { %>
+                                            <button type="button" class="puce puce-bouton" aria-expanded="false" data-plus="+<%= specs.size() - visibles %>">+<%= specs.size() - visibles %></button>
+                                        <% } %>
+                                        </div>
+                                    <% } %>
                                 </td>
                                 <td class="discret"><%= telephone(medecin.getNumTel()) %></td>
                             </tr>
@@ -76,6 +92,15 @@ pageContext.setAttribute("compte", String.valueOf(medecins.size()));
 <%@ include file="/WEB-INF/jspf/footer.jspf" %>
 
     <script>
+    // Déplier / replier les spécialités d'un médecin
+    document.addEventListener('click', function (e) {
+        var bouton = e.target.closest('.puce-bouton');
+        if (!bouton) return;
+        var ouvert = bouton.closest('.specs').classList.toggle('ouvert');
+        bouton.setAttribute('aria-expanded', ouvert);
+        bouton.textContent = ouvert ? 'Réduire' : bouton.dataset.plus;
+    });
+
     var filtre = document.getElementById('filtre');
     if (filtre) {
         filtre.addEventListener('input', function () {

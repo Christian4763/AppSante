@@ -2,52 +2,49 @@
 <%@ page import="modele.Patient" %>
 <%
 Patient patient = (Patient) request.getAttribute("patient");
+pageContext.setAttribute("titrePage", "Fiche patient");
+pageContext.setAttribute("navActif", "patient");
 %>
+<%@ include file="/WEB-INF/jspf/header.jspf" %>
 
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Détails du patient</title>
-    <link rel="stylesheet" href="../css/style.css">
-</head>
-<body>
-    <div class="container">
-        <h1><%= patient.getNom() %> <%= patient.getPrenom() %></h1>
+        <div class="panneau">
+            <div class="panneau-corps">
+                <div class="fiche-entete">
+                    <span class="avatar av-<%= patient.getId() % 4 %>"><%= initiales(patient.getNom(), patient.getPrenom()) %></span>
+                    <div>
+                        <h2><%= esc(patient.getNom()) %> <%= esc(patient.getPrenom()) %></h2>
+                        <span class="badge g-<%= patient.getGenre() %>"><%= genreLibelle(patient.getGenre()) %></span>
+                    </div>
+                </div>
 
-        <div class="patient-info">
-            <div class="info-item">
-                <span class="info-label">Genre</span>
-                <span class="info-value"><%= patient.getGenre() %></span>
-            </div>
-            <div class="info-item">
-                <span class="info-label">Date de naissance</span>
-                <span class="info-value">
-                    <%= patient.getDateNaissance().format(java.time.format.DateTimeFormatter.ofPattern("dd-MM-yyyy")) %>
-                </span>
-            </div>
-            <div class="info-item">
-                <span class="info-label">Lieu de naissance</span>
-                <span class="info-value"><%= patient.getLieuNaissance() %></span>
-            </div>
-            <div class="info-item">
-                <span class="info-label">Téléphone</span>
-                <span class="info-value">0<%= patient.getNumTel() %></span>
-            </div>
-            <div class="info-item">
-                <span class="info-label">Adresse</span>
-                <span class="info-value"><%= patient.getAdresse() %></span>
-            </div>
-            <div class="info-item">
-                <span class="info-label">CIN</span>
-                <span class="info-value"><%= patient.getCIN() %></span>
+                <div class="patient-info">
+                    <div class="info-item">
+                        <span class="info-label">Date de naissance</span>
+                        <span class="info-value"><%= patient.getDateNaissance().format(java.time.format.DateTimeFormatter.ofPattern("dd-MM-yyyy")) %></span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Lieu de naissance</span>
+                        <span class="info-value"><%= esc(patient.getLieuNaissance()) %></span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Téléphone</span>
+                        <span class="info-value"><%= telephone(patient.getNumTel()) %></span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">CIN</span>
+                        <span class="info-value"><%= patient.getCIN() %></span>
+                    </div>
+                    <div class="info-item" style="grid-column: 1 / -1;">
+                        <span class="info-label">Adresse</span>
+                        <span class="info-value"><%= esc(patient.getAdresse()) %></span>
+                    </div>
+                </div>
+
+                <div class="form-actions" style="margin-top: 22px;">
+                    <a class="btn btn-secondaire" href="patient?action=L">Retour à la liste</a>
+                </div>
             </div>
         </div>
-
-        <div class="link">
-            <a href="patient?action=L">Retour à la liste</a>
-        </div>
-    </div>
+<%@ include file="/WEB-INF/jspf/footer.jspf" %>
 </body>
 </html>

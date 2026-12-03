@@ -175,7 +175,8 @@ a { color: var(--principale); }
 
 .recherche-champ { position: relative; flex: 1; max-width: 360px; }
 .recherche-champ svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--texte-doux); pointer-events: none; }
-.recherche-champ input { padding-left: 34px; }
+.recherche-champ input[type="text"] { height: 40px; padding: 0 13px 0 38px; }
+.outils .btn { height: 40px; padding-top: 0; padding-bottom: 0; }
 .outils .btn { margin-left: auto; }
 
 .panneau {
@@ -293,6 +294,21 @@ input:focus, select:focus { outline: none; border-color: var(--principale); box-
 .info-item { padding: 12px 15px; background: var(--surface); border: 1px solid var(--bordure); border-radius: var(--rayon); }
 .info-label { display: block; font-size: 0.78rem; font-weight: 600; color: var(--texte-doux); }
 .info-value { display: block; margin-top: 3px; font-weight: 600; }
+
+/* ---------- Liste des médecins : colonnes fixes, spécialités repliables ---------- */
+.tableau-medecins { table-layout: fixed; min-width: 640px; }
+.tableau-medecins td:nth-child(4), .tableau-medecins th:nth-child(4) { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.specs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.specs .puce { margin: 0; }
+.puce-cachee { display: none; }
+.specs.ouvert .puce-cachee { display: inline-block; }
+.puce-bouton {
+    border: 1px dashed var(--bordure-champ);
+    background: transparent; color: var(--texte-doux);
+    font: inherit; font-size: 0.75rem; font-weight: 600;
+    cursor: pointer;
+}
+.puce-bouton:hover { border-color: var(--principale); color: var(--texte); }
 
 /* ---------- Mobile ---------- */
 @media (max-width: 860px) {
