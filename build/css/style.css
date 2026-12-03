@@ -1,0 +1,486 @@
+:root {
+    /* Palette "Clarté Clinique" : blanc pur, bleu médical lumineux et gris ardoise */
+    --couleur-principale: #2563eb;
+    --couleur-principale-fonce: #1d4ed8;
+    --couleur-principale-clair: #dbeafe;
+    --couleur-principale-subtil: #eff6ff;
+
+    --couleur-fond: #eef4fb;
+    --couleur-carte: #ffffff;
+    --couleur-surface: #f8fafc;
+
+    --couleur-texte: #0f172a;
+    --couleur-texte-clair: #64748b;
+    --couleur-bordure: #cbd5e1;
+
+    --couleur-danger: #dc2626;
+    --couleur-danger-fonce: #b91c1c;
+    --couleur-danger-clair: #fee2e2;
+
+    --ombre-carte: 0 12px 28px -6px rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(15, 23, 42, 0.04);
+    --ombre-survol: 0 12px 24px -6px rgba(37, 99, 235, 0.14), 0 4px 8px -2px rgba(15, 23, 42, 0.04);
+    --rayon-carte: 14px;
+    --rayon-champ: 8px;
+
+    --transition-rapide: 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-fluide: 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes apparitionCarte {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 36px 16px;
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    background-color: var(--couleur-fond);
+    background-image:
+        radial-gradient(circle at 12% 15%, rgba(37, 99, 235, 0.12) 0%, transparent 45%),
+        radial-gradient(circle at 88% 82%, rgba(14, 165, 233, 0.12) 0%, transparent 48%),
+        linear-gradient(160deg, #f8fbff 0%, #eef4fb 55%, #e6effa 100%);
+    background-attachment: fixed;
+    min-height: 100vh;
+    color: var(--couleur-texte);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- Conteneurs ---------- */
+.container {
+    max-width: 620px;
+    margin: 0 auto;
+    background-color: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(8px);
+    padding: 34px;
+    border-radius: var(--rayon-carte);
+    border: 1px solid #e2e8f0;
+    border-top: 4px solid var(--couleur-principale);
+    box-shadow: var(--ombre-carte);
+    animation: apparitionCarte var(--transition-fluide) both;
+}
+
+.container-large {
+    max-width: 840px;
+}
+
+h1 {
+    margin-top: 0;
+    margin-bottom: 26px;
+    text-align: center;
+    font-size: 1.65rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--couleur-texte);
+}
+
+/* Second h1 : badge matricule discret et net */
+h1 + h1 {
+    margin-top: -16px;
+    margin-bottom: 26px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    color: var(--couleur-principale-fonce);
+    background-color: var(--couleur-principale-subtil);
+    border: 1px solid var(--couleur-principale-clair);
+    display: table;
+    margin-left: auto;
+    margin-right: auto;
+    padding: 4px 14px;
+    border-radius: 999px;
+}
+
+/* ---------- Formulaire ---------- */
+.form-row {
+    display: flex;
+    gap: 16px;
+}
+
+.form-group {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 18px;
+}
+
+label {
+    margin-bottom: 6px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--couleur-texte);
+    transition: color var(--transition-rapide);
+}
+
+.form-group:focus-within label {
+    color: var(--couleur-principale);
+}
+
+input[type="text"],
+input[type="date"],
+select,
+.recherche {
+    width: 100%;
+    padding: 10px 13px;
+    border: 1px solid var(--couleur-bordure);
+    border-radius: var(--rayon-champ);
+    background-color: var(--couleur-carte);
+    font-size: 0.95rem;
+    font-family: inherit;
+    color: var(--couleur-texte);
+    transition: border-color var(--transition-rapide), box-shadow var(--transition-rapide), background-color var(--transition-rapide);
+}
+
+input[type="text"]:hover,
+input[type="date"]:hover,
+select:hover,
+.recherche:hover {
+    border-color: #94a3b8;
+}
+
+input[type="text"]:focus,
+input[type="date"]:focus,
+select:focus,
+.recherche:focus {
+    outline: none;
+    border-color: var(--couleur-principale);
+    background-color: var(--couleur-principale-subtil);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+}
+
+.form-actions {
+    margin-top: 12px;
+    text-align: center;
+}
+
+input[type="submit"] {
+    padding: 12px 34px;
+    border: none;
+    border-radius: var(--rayon-champ);
+    background: linear-gradient(135deg, var(--couleur-principale) 0%, var(--couleur-principale-fonce) 100%);
+    color: #ffffff;
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    transition: transform var(--transition-rapide), box-shadow var(--transition-rapide), filter var(--transition-rapide);
+}
+
+input[type="submit"]:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
+    filter: brightness(1.04);
+}
+
+input[type="submit"]:active {
+    transform: translateY(0) scale(0.97);
+    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.2);
+}
+
+/* ---------- Liste des patients ---------- */
+.patient-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.patient-card {
+    border: 1px solid #e2e8f0;
+    border-left: 3px solid transparent;
+    border-radius: 10px;
+    padding: 14px 16px;
+    background-color: var(--couleur-carte);
+    transition: transform var(--transition-fluide), box-shadow var(--transition-fluide), border-color var(--transition-rapide);
+}
+
+.patient-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--ombre-survol);
+    border-color: var(--couleur-principale-clair);
+    border-left-color: var(--couleur-principale);
+}
+
+.patient-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.patient-number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background-color: var(--couleur-principale-clair);
+    color: var(--couleur-principale-fonce);
+    font-size: 0.875rem;
+    font-weight: 700;
+    flex-shrink: 0;
+    transition: background-color var(--transition-rapide), color var(--transition-rapide), transform var(--transition-rapide);
+}
+
+.patient-card:hover .patient-number {
+    background-color: var(--couleur-principale);
+    color: #ffffff;
+    transform: scale(1.06);
+}
+
+.patient-name {
+    flex: 1;
+    font-weight: 600;
+    font-size: 1rem;
+}
+
+.patient-name a {
+    color: var(--couleur-texte);
+    text-decoration: none;
+    position: relative;
+    transition: color var(--transition-rapide);
+}
+
+.patient-name a::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -2px;
+    width: 0;
+    height: 2px;
+    background-color: var(--couleur-principale);
+    transition: width var(--transition-fluide);
+}
+
+.patient-name a:hover {
+    color: var(--couleur-principale);
+}
+
+.patient-name a:hover::after {
+    width: 100%;
+}
+
+.badge {
+    padding: 4px 11px;
+    border-radius: 999px;
+    background-color: var(--couleur-principale-subtil);
+    border: 1px solid var(--couleur-principale-clair);
+    color: var(--couleur-principale-fonce);
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* ---------- Bouton Supprimer ---------- */
+.btn-supprimer {
+    padding: 7px 14px;
+    border: 1px solid var(--couleur-danger-clair);
+    border-radius: 7px;
+    background-color: #fff5f5;
+    color: var(--couleur-danger);
+    font-size: 0.825rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background-color var(--transition-rapide), color var(--transition-rapide), border-color var(--transition-rapide), transform var(--transition-rapide);
+}
+
+.btn-supprimer:hover {
+    background-color: var(--couleur-danger);
+    border-color: var(--couleur-danger);
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+.btn-supprimer:active {
+    background-color: var(--couleur-danger-fonce);
+    transform: translateY(0) scale(0.95);
+}
+
+/* ---------- Page de détails ---------- */
+.patient-info {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+.info-item {
+    display: flex;
+    flex-direction: column;
+    padding: 12px 15px;
+    background-color: var(--couleur-surface);
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    transition: border-color var(--transition-rapide), background-color var(--transition-rapide);
+}
+
+.info-item:hover {
+    border-color: var(--couleur-principale-clair);
+    background-color: var(--couleur-principale-subtil);
+}
+
+.info-wide {
+    grid-column: 1 / -1;
+}
+
+.info-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--couleur-texte-clair);
+}
+
+.info-value {
+    margin-top: 4px;
+    font-size: 0.98rem;
+    font-weight: 600;
+    color: var(--couleur-texte);
+}
+
+/* ---------- Divers ---------- */
+.empty {
+    text-align: center;
+    padding: 28px 16px;
+    border: 1px dashed var(--couleur-bordure);
+    border-radius: 10px;
+    background-color: var(--couleur-surface);
+    color: var(--couleur-texte-clair);
+    font-style: italic;
+}
+
+.link {
+    margin-top: 26px;
+    padding-top: 16px;
+    border-top: 1px solid #f1f5f9;
+    text-align: center;
+    font-size: 0.9rem;
+    color: var(--couleur-texte-clair);
+}
+
+.link a {
+    color: var(--couleur-principale);
+    font-weight: 600;
+    text-decoration: none;
+    transition: color var(--transition-rapide);
+}
+
+.link a:hover {
+    color: var(--couleur-principale-fonce);
+    text-decoration: underline;
+}
+
+/* ---------- Spécialités (médecin) ---------- */
+.compteur {
+    font-weight: 600;
+    font-size: 0.85rem;
+    color: var(--couleur-principale-fonce);
+    background-color: var(--couleur-principale-subtil);
+    padding: 2px 9px;
+    border-radius: 999px;
+    margin-left: 6px;
+}
+
+.recherche {
+    margin-bottom: 10px;
+}
+
+.specialites-box {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: 8px;
+    max-height: 280px;
+    overflow-y: auto;
+    padding: 12px;
+    border: 1px solid var(--couleur-bordure);
+    border-radius: var(--rayon-champ);
+    background-color: var(--couleur-surface);
+}
+
+.specialites-box::-webkit-scrollbar {
+    width: 6px;
+}
+
+.specialites-box::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.specialites-box::-webkit-scrollbar-thumb {
+    background-color: #cbd5e1;
+    border-radius: 999px;
+}
+
+.specialites-box::-webkit-scrollbar-thumb:hover {
+    background-color: #94a3b8;
+}
+
+.specialite-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 8px 10px;
+    background-color: var(--couleur-carte);
+    border: 1px solid #e2e8f0;
+    border-radius: 7px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color var(--transition-rapide), border-color var(--transition-rapide), transform var(--transition-rapide);
+}
+
+.specialite-item:hover {
+    background-color: var(--couleur-principale-subtil);
+    border-color: var(--couleur-principale-clair);
+    transform: translateY(-1px);
+}
+
+.specialite-item input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--couleur-principale);
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+/* ---------- Mobile ---------- */
+@media (max-width: 600px) {
+    body {
+        padding: 20px 12px;
+        background-attachment: scroll;
+    }
+
+    .container {
+        padding: 22px 16px;
+    }
+
+    .form-row {
+        flex-direction: column;
+        gap: 0;
+    }
+
+    .patient-info {
+        grid-template-columns: 1fr;
+    }
+
+    .patient-header {
+        flex-wrap: wrap;
+    }
+
+    input[type="submit"] {
+        width: 100%;
+    }
+}
