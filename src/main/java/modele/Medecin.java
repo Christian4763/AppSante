@@ -267,14 +267,16 @@ public class Medecin {
 
     public static Vector<Medecin> selectByFilter(Filtre filtre) throws Exception {
         Connection connexion = null;
+        boolean avecNom = filtre.getNom() != null && !filtre.getNom().trim().isEmpty();
+        boolean avecSpecialites = filtre.getSpecialites() != null && !filtre.getSpecialites().isEmpty();
         String sql = "SELECT m.* FROM t_medecin m "
-                + "JOIN t_medecin_spe ms ON m.id = ms.id_medecin "
-                + "JOIN t_specialite s ON ms.id_specialite = s.id "
+                + "LEFT JOIN t_medecin_spe ms ON m.id = ms.id_medecin "
+                + "LEFT JOIN t_specialite s ON ms.id_specialite = s.id "
                 + "WHERE 1 = 1 ";
-        if(filtre.getNom() != null && !filtre.getNom().trim().isEmpty()) {
+        if(avecNom) {
             sql += " AND m.nom LIKE ?";
         }
-        if (filtre.getSpecialites() != null && !filtre.getSpecialites().isEmpty()) {
+        if (avecSpecialites) {
             sql += " AND s.id IN (";
             for (int i = 0; i < filtre.getSpecialites().size(); i++) {
                 sql += "?";
@@ -284,14 +286,19 @@ public class Medecin {
             }
             sql += ")";
         }
-        sql += "GROUP BY m.id ORDER BY m.id";
+        sql += " GROUP BY m.id ORDER BY m.id";
         Vector<Medecin> liste = new Vector<Medecin>();
         try {
             connexion = util.Utildb.connexion();
             PreparedStatement p = connexion.prepareStatement(sql);
-            p.setString(1, "%" + filtre.getNom() + "%");
-            for (int i = 0; i < filtre.getSpecialites().size(); i++) {
-                p.setInt(i + 2, filtre.getSpecialites().get(i).getId());
+            int index = 1;
+            if (avecNom) {
+                p.setString(index++, "%" + filtre.getNom().trim() + "%");
+            }
+            if (avecSpecialites) {
+                for (int i = 0; i < filtre.getSpecialites().size(); i++) {
+                    p.setInt(index++, filtre.getSpecialites().get(i).getId());
+                }
             }
             ResultSet rs = p.executeQuery();
             while(rs.next()){

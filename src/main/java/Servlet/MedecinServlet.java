@@ -81,8 +81,12 @@ public class MedecinServlet extends HttpServlet {
             List<Specialite> specialites = new Vector<>();
             if (spe != null) {
                 for (String idSpe : spe) {
-                    Specialite s = new Specialite(Integer.parseInt(idSpe));
-                    specialites.add(s);
+                    try {
+                        Specialite s = new Specialite(Integer.parseInt(idSpe));
+                        specialites.add(s);
+                    } catch (NumberFormatException e) {
+                        // identifiant invalide : ignoré
+                    }
                 }
             }
             Filtre filtre = new Filtre(nom, specialites);

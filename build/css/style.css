@@ -177,7 +177,7 @@ a { color: var(--principale); }
 .recherche-champ svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--texte-doux); pointer-events: none; }
 .recherche-champ input[type="text"] { height: 40px; padding: 0 13px 0 38px; }
 .outils .btn { height: 40px; padding-top: 0; padding-bottom: 0; }
-.outils .btn { margin-left: auto; }
+.outils .btn:last-child { margin-left: auto; }
 
 .panneau {
     background: var(--carte);
@@ -309,6 +309,11 @@ input:focus, select:focus { outline: none; border-color: var(--principale); box-
     cursor: pointer;
 }
 .puce-bouton:hover { border-color: var(--principale); color: var(--texte); }
+
+/* ---------- Panneau de filtres ---------- */
+.panneau-filtres { margin-bottom: 14px; }
+.panneau-filtres .specialites-box { max-height: 220px; }
+.btn-filtres .compteur { margin-left: 2px; background: var(--principale); color: var(--sur-principale); }
 
 /* ---------- Mobile ---------- */
 @media (max-width: 860px) {

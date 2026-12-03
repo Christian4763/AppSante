@@ -1,6 +1,8 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ page import="java.util.Vector" %>
 <%@ page import="java.util.List" %>
+<%@ page import="java.util.Set" %>
+<%@ page import="java.util.HashSet" %>
 <%@ page import="modele.*" %>
 <%
 if(request.getAttribute("medecins") == null) {
@@ -11,10 +13,22 @@ Vector<Medecin> medecins = (Vector<Medecin>) request.getAttribute("medecins");
 pageContext.setAttribute("titrePage", "Médecins");
 pageContext.setAttribute("navActif", "medecin");
 pageContext.setAttribute("compte", String.valueOf(medecins.size()));
+
+// État du filtre (valeurs renvoyées par le formulaire, pour les réafficher)
+String nomFiltre = request.getParameter("nom");
+nomFiltre = (nomFiltre == null) ? "" : nomFiltre.trim();
+String[] cochees = request.getParameterValues("specialites");
+Set<String> idsCoches = new HashSet<String>();
+if (cochees != null) {
+    for (String c : cochees) { if (c != null && c.matches("\\d+")) { idsCoches.add(c); } }
+}
+int nbFiltres = (nomFiltre.isEmpty() ? 0 : 1) + idsCoches.size();
+boolean filtreActif = nbFiltres > 0;
+List<Specialite> dispo = (List<Specialite>) request.getAttribute("specialites_disponibles");
 %>
 <%@ include file="/WEB-INF/jspf/header.jspf" %>
 
-        <% if (medecins.isEmpty()) { %>
+        <% if (medecins.isEmpty() && !filtreActif) { %>
             <div class="panneau">
                 <div class="vide">
                     <strong>Aucun médecin pour le moment</strong>
@@ -28,34 +42,46 @@ pageContext.setAttribute("compte", String.valueOf(medecins.size()));
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
                     <input type="text" id="filtre" placeholder="Rechercher un médecin ou une spécialité" aria-label="Rechercher un médecin ou une spécialité">
                 </div>
-                <div class="recherche-champ">
-                    <form action="" method="get">
-                        <input type="hidden" name="action" value="F">
-                        <input type="text" placeholder="Rechercher nom du médecin" aria-label="Rechercher un médecin" name="nom">
-                        <div class="specilite-filter-box" id="specilite-filter-box">
-                            <label for="specilite-filter">Filtrer par spécialité :</label>
-                                <% 
-                                List<Specialite> specialites = (List<Specialite>) request.getAttribute("specialites_disponibles");
-                                if (specialites != null) {
-                                    for (Specialite s : specialites) { 
-                                %>
-                                    <label class="specialite-filter-item">
-                                        <input type="checkbox" name="specialites" value="<%= s.getId() %>">
-                                        <span><%= esc(s.getLibelle()) %></span>
-                                    </label>
-                                <% 
-                                    } 
-                                } 
-                                %>
-                        </div>
-                        <div class="filter-button">
-                        <input type="submit" value="Filtrer">
-                        </div>
-                    </form>
-                </div>
+                <button type="button" class="btn btn-secondaire btn-filtres" id="btn-filtres" aria-expanded="<%= filtreActif %>" aria-controls="panneau-filtres">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>
+                    Filtres<% if (filtreActif) { %> <span class="compteur"><%= nbFiltres %></span><% } %>
+                </button>
                 <a class="btn" href="<%= ctx %>/Medecin/medecin?action=S">Nouveau médecin</a>
             </div>
 
+            <form class="panneau panneau-filtres" id="panneau-filtres" action="medecin" method="get" <%= filtreActif ? "" : "hidden" %>>
+                <div class="panneau-corps">
+                    <input type="hidden" name="action" value="F">
+                    <div class="form-group">
+                        <label for="filtre-nom">Nom du médecin</label>
+                        <input type="text" id="filtre-nom" name="nom" value="<%= esc(nomFiltre) %>" placeholder="Ex. Rakoto">
+                    </div>
+                    <div class="form-group">
+                        <label>Spécialités</label>
+                        <div class="specialites-box">
+                        <% if (dispo != null) { for (Specialite sp : dispo) { %>
+                            <label class="specialite-item">
+                                <input type="checkbox" name="specialites" value="<%= sp.getId() %>" <%= idsCoches.contains(String.valueOf(sp.getId())) ? "checked" : "" %>>
+                                <span><%= esc(sp.getLibelle()) %></span>
+                            </label>
+                        <% } } %>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn">Filtrer</button>
+                        <a class="btn btn-secondaire" href="medecin?action=L">Réinitialiser</a>
+                    </div>
+                </div>
+            </form>
+
+            <% if (medecins.isEmpty()) { %>
+            <div class="panneau">
+                <div class="vide">
+                    <strong>Aucun médecin ne correspond à ces filtres</strong>
+                    Modifiez vos critères ou réinitialisez les filtres.
+                </div>
+            </div>
+            <% } else { %>
             <div class="panneau">
                 <div class="tableau-wrap">
                     <table class="tableau tableau-medecins">
@@ -113,6 +139,7 @@ pageContext.setAttribute("compte", String.valueOf(medecins.size()));
                     Essayez un autre nom ou une autre spécialité.
                 </div>
             </div>
+            <% } %>
         <% } %>
 <%@ include file="/WEB-INF/jspf/footer.jspf" %>
 
@@ -125,6 +152,16 @@ pageContext.setAttribute("compte", String.valueOf(medecins.size()));
         bouton.setAttribute('aria-expanded', ouvert);
         bouton.textContent = ouvert ? 'Réduire' : bouton.dataset.plus;
     });
+
+    // Afficher / masquer le panneau de filtres
+    var btnFiltres = document.getElementById('btn-filtres');
+    if (btnFiltres) {
+        btnFiltres.addEventListener('click', function () {
+            var panneau = document.getElementById('panneau-filtres');
+            panneau.hidden = !panneau.hidden;
+            btnFiltres.setAttribute('aria-expanded', !panneau.hidden);
+        });
+    }
 
     var filtre = document.getElementById('filtre');
     if (filtre) {
