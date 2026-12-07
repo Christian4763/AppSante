@@ -190,3 +190,9 @@ INSERT INTO t_medecin_spe (id, id_medecin, id_specialite) VALUES
 
 (7, 4, 45), 
 (8, 4, 110);
+
+CREATE OR REPLACE VIEW t_spe_dispo as 
+    SELECT s.id, s.libelle FROM t_medecin_spe ms 
+    JOIN t_specialite s ON ms.id_specialite = s.id 
+    GROUP BY s.libelle 
+    ORDER BY s.id;

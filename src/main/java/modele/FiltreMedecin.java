@@ -2,7 +2,7 @@ package modele;
 
 import java.util.List;
 
-public class Filtre {
+public class FiltreMedecin {
     private String nom;
     private List<Specialite> specialites;
 
@@ -13,7 +13,7 @@ public class Filtre {
     public List<Specialite> getSpecialites() {return specialites;}
     public void setSpecialites(List<Specialite> specialites) {this.specialites = specialites;}
 
-    public Filtre(String nom, List<Specialite> specialites) {
+    public FiltreMedecin(String nom, List<Specialite> specialites) {
         this.nom = nom;
         this.specialites = specialites;
     }

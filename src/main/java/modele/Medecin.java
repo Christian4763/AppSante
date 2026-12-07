@@ -134,7 +134,7 @@ public class Medecin {
         try {
             connexion = util.Utildb.connexion();
             PreparedStatement p = connexion.prepareStatement(sql);
-            p.setInt(1, (select().size()+1));
+            p.setInt(1, (findAll().size()+1));
             p.setString(2, this.getNom());
             p.setString(3, this.getPrenom());
             p.setString(4, String.valueOf(this.getGenre()));
@@ -146,7 +146,7 @@ public class Medecin {
             p.executeUpdate();
             connexion.commit();
             if(!this.getSpecialites().isEmpty() || this.getSpecialites().size() > 0){
-                int lastInsertedId = select().size();
+                int lastInsertedId = findAll().size();
                 for (Specialite specialite : specialites) {
                     String sqll = "insert into t_medecin_spe (id_medecin, id_specialite) "
                 + "values (?, ?)";
@@ -169,7 +169,7 @@ public class Medecin {
         }
     }
 
-    public static Medecin selectById(int id) throws Exception {
+    public static Medecin findById(int id) throws Exception {
         Medecin resultat = null;
         Connection connexion = null;
 
@@ -218,7 +218,7 @@ public class Medecin {
         return resultat;
     }
 
-    public static Vector<Medecin> select() throws Exception{
+    public static Vector<Medecin> findAll() throws Exception{
         Connection connexion = null;
         String sql = "select * from t_medecin order by id";
         String sqll = "SELECT s.id, s.libelle FROM t_specialite s "
@@ -265,7 +265,7 @@ public class Medecin {
         }
     }
 
-    public static Vector<Medecin> selectByFilter(Filtre filtre) throws Exception {
+    public static Vector<Medecin> findByFilter(FiltreMedecin filtre) throws Exception {
         Connection connexion = null;
         boolean avecNom = filtre.getNom() != null && !filtre.getNom().trim().isEmpty();
         boolean avecSpecialites = filtre.getSpecialites() != null && !filtre.getSpecialites().isEmpty();
@@ -302,7 +302,7 @@ public class Medecin {
             }
             ResultSet rs = p.executeQuery();
             while(rs.next()){
-                Medecin cl = selectById(rs.getInt("id"));
+                Medecin cl = findById(rs.getInt("id"));
                 liste.add(cl);
             }
             return liste;

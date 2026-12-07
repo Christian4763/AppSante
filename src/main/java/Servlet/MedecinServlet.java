@@ -13,7 +13,7 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import modele.Specialite;
 import modele.Medecin;
-import modele.Filtre;
+import modele.FiltreMedecin;
 
 public class MedecinServlet extends HttpServlet {
 
@@ -58,7 +58,7 @@ public class MedecinServlet extends HttpServlet {
         String action = req.getParameter("action");
         if ("S".equals(action)) {
             try{
-                req.setAttribute("specialites", Specialite.select());
+                req.setAttribute("specialites", Specialite.findAll());
                 req.getRequestDispatcher("form.jsp").forward(req, res);
             } 
             catch(Exception e){
@@ -68,7 +68,7 @@ public class MedecinServlet extends HttpServlet {
         else if ("L".equals(action)) {
             try{
                 req.setAttribute("specialites_disponibles", Specialite.viewDispo());
-                req.setAttribute("medecins", Medecin.select());
+                req.setAttribute("medecins", Medecin.findAll());
                 req.getRequestDispatcher("liste.jsp").forward(req, res);
             } 
             catch(Exception e){
@@ -89,10 +89,10 @@ public class MedecinServlet extends HttpServlet {
                     }
                 }
             }
-            Filtre filtre = new Filtre(nom, specialites);
+            FiltreMedecin filtre = new FiltreMedecin(nom, specialites);
             try{
                 req.setAttribute("specialites_disponibles", Specialite.viewDispo());
-                req.setAttribute("medecins", Medecin.selectByFilter(filtre));
+                req.setAttribute("medecins", Medecin.findByFilter(filtre));
                 req.getRequestDispatcher("liste.jsp").forward(req, res);
             } 
             catch(Exception e){

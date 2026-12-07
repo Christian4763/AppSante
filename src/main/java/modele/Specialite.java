@@ -42,7 +42,7 @@ public class Specialite {
         try {
             connexion = util.Utildb.connexion();
             PreparedStatement p = connexion.prepareStatement(sql);
-            p.setInt(1, (select().size()+1));
+            p.setInt(1, (findAll().size()+1));
             p.setString(2, this.getLibelle());
             p.executeUpdate();
             connexion.commit();
@@ -58,7 +58,7 @@ public class Specialite {
         }
     }
 
-    public static Vector<Specialite> select() throws Exception{
+    public static Vector<Specialite> findAll() throws Exception{
         Connection connexion = null;
         String sql = "select * from t_specialite";
         Vector<Specialite> liste = new Vector<Specialite>();
