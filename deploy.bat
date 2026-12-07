@@ -3,7 +3,7 @@ chcp 65001 >nul
 setlocal enabledelayedexpansion
 
 REM ===== Variables =====
-set APP_NAME=Sante+
+set APP_NAME=AppSante
 set SRC_DIR=src\main\java
 set WEB_DIR=src\main\webapp
 set BUILD_DIR=build

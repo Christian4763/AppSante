@@ -88,7 +88,7 @@ public class Patient {
         this.adresse = adresse;
     }
 
-    // Constructeur avec id : utilisé par select() et findById() (données déjà validées en base)
+    // Constructeur avec id : utilisé par findAll() et findById() (données déjà validées en base)
     public Patient(int id, String nom, String prenom, char genre, LocalDate dateNaissance, String lieuNaissance, int numTel, long CIN, String adresse) {
         this.id = id;
         this.nom = nom;
@@ -123,7 +123,7 @@ public class Patient {
         try {
             connexion = util.Utildb.connexion();
             PreparedStatement p = connexion.prepareStatement(sql);
-            p.setInt(1, (select().size()+1));
+            p.setInt(1, (findAll().size()+1));
             p.setString(2, this.getNom());
             p.setString(3, this.getPrenom());
             p.setString(4, String.valueOf(this.getGenre()));
@@ -229,7 +229,7 @@ public class Patient {
         return resultat;
     }
 
-    public static Vector<Patient> select() throws Exception{
+    public static Vector<Patient> findAll() throws Exception{
         Connection connexion = null;
         String sql = "select * from t_patient order by id";
         Vector<Patient> liste = new Vector<Patient>();

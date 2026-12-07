@@ -94,7 +94,7 @@ public class Medecin {
         this.specialites = specialites;
     }
 
-    // Constructeur avec id : utilisé par select() et findById() (données déjà validées en base)
+    // Constructeur avec id : utilisé par findAll() et findById() (données déjà validées en base)
     public Medecin(int id, String nom, String prenom, char genre, LocalDate dateNaissance, String lieuNaissance, int numTel, long CIN, String adresse, List<Specialite> specialites) {
         this.id = id;
         this.nom = nom;
