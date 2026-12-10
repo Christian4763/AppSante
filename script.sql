@@ -31,7 +31,7 @@ CREATE TABLE t_specialite(
 );
 
 CREATE TABLE t_medecin_spe(  
-    id int NOT NULL PRIMARY KEY,
+    id int NOT NULL PRIMARY KEY AUTO_INCREMENT,
     id_medecin int NOT NULL,
     id_specialite int NOT NULL
 );

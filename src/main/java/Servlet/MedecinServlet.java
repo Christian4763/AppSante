@@ -20,6 +20,21 @@ public class MedecinServlet extends HttpServlet {
     protected void doPost(HttpServletRequest req, HttpServletResponse res)
     throws ServletException, IOException {
 
+        // Suppression (appelée en AJAX, méthode POST)
+        if ("S".equals(req.getParameter("action"))) {
+            res.setContentType("application/json;charset=UTF-8");
+            try {
+                int id = Integer.parseInt(req.getParameter("id"));
+                Medecin.delete(id);
+                res.getWriter().write("{\"success\":true}");
+            } catch (Exception e) {
+                log("Suppression du medecin impossible", e);
+                res.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+                res.getWriter().write("{\"success\":false,\"message\":\"Impossible de supprimer ce m\u00e9decin.\"}");
+            }
+            return;
+        }
+
         // Création d'un patient (formulaire)
         String nom = req.getParameter("nom");
         String prenom = req.getParameter("prenom");
@@ -73,6 +88,22 @@ public class MedecinServlet extends HttpServlet {
             } 
             catch(Exception e){
                 throw new ServletException("Erreur lors de la recuperation des medecins", e); 
+            }
+        }
+        else if ("D".equals(action)) {
+            try {
+                int id = Integer.parseInt(req.getParameter("id"));
+                Medecin m = Medecin.findById(id);
+                if (m == null) {
+                    res.sendError(HttpServletResponse.SC_NOT_FOUND, "Medecin introuvable");
+                    return;
+                }
+                req.setAttribute("medecin", m);
+                req.getRequestDispatcher("fiche.jsp").forward(req, res);
+            } catch (NumberFormatException e) {
+                res.sendError(HttpServletResponse.SC_BAD_REQUEST, "id invalide");
+            } catch (Exception e) {
+                throw new ServletException("Erreur lors de la recuperation du medecin", e);
             }
         }
         else if ("F".equals(action)) {

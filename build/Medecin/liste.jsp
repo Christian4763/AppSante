@@ -86,13 +86,14 @@ List<Specialite> dispo = (List<Specialite>) request.getAttribute("specialites_di
                 <div class="tableau-wrap">
                     <table class="tableau tableau-medecins">
                         <colgroup>
-                            <col style="width: 28%">
-                            <col style="width: 12%">
-                            <col style="width: 40%">
-                            <col style="width: 20%">
+                            <col style="width: 26%">
+                            <col style="width: 10%">
+                            <col style="width: 36%">
+                            <col style="width: 18%">
+                            <col style="width: 10%">
                         </colgroup>
                         <thead>
-                            <tr><th>Nom</th><th>Genre</th><th>Spécialités</th><th>Téléphone</th></tr>
+                            <tr><th>Nom</th><th>Genre</th><th>Spécialités</th><th>Téléphone</th><th class="col-actions"></th></tr>
                         </thead>
                         <tbody>
                         <%
@@ -107,7 +108,7 @@ List<Specialite> dispo = (List<Specialite>) request.getAttribute("specialites_di
                                 <td>
                                     <div class="identite">
                                         <span class="avatar av-<%= medecin.getId() % 4 %>"><%= initiales(medecin.getNom(), medecin.getPrenom()) %></span>
-                                        <strong><%= esc(medecin.getNom()) %> <%= esc(medecin.getPrenom()) %></strong>
+                                        <a href="medecin?action=D&id=<%= medecin.getId() %>"><%= esc(medecin.getNom()) %> <%= esc(medecin.getPrenom()) %></a>
                                     </div>
                                 </td>
                                 <td><span class="badge g-<%= medecin.getGenre() %>"><%= genreLibelle(medecin.getGenre()) %></span></td>
@@ -129,6 +130,14 @@ List<Specialite> dispo = (List<Specialite>) request.getAttribute("specialites_di
                                     <% } %>
                                 </td>
                                 <td class="discret"><%= telephone(medecin.getNumTel()) %></td>
+                                <td class="col-actions">
+                                    <a class="btn-icone" href="medecin?action=D&id=<%= medecin.getId() %>" aria-label="Voir la fiche" title="Voir la fiche">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                                    </a>
+                                    <button type="button" class="btn-icone supprimer btn-supprimer" data-id="<%= medecin.getId() %>" aria-label="Supprimer" title="Supprimer">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
+                                    </button>
+                                </td>
                             </tr>
                         <% } %>
                         </tbody>
@@ -151,6 +160,32 @@ List<Specialite> dispo = (List<Specialite>) request.getAttribute("specialites_di
         var ouvert = bouton.closest('.specs').classList.toggle('ouvert');
         bouton.setAttribute('aria-expanded', ouvert);
         bouton.textContent = ouvert ? 'Réduire' : bouton.dataset.plus;
+    });
+
+    // Suppression d'un médecin (les identifiants sont renumérotés : on recharge la liste)
+    document.querySelectorAll('.btn-supprimer').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            if (!confirm('Supprimer ce médecin ?')) return;
+
+            fetch('medecin', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: 'action=S&id=' + encodeURIComponent(btn.dataset.id)
+            })
+            .then(function (response) {
+                return response.json().then(function (data) {
+                    if (!response.ok || !data.success) {
+                        throw new Error(data.message || 'Erreur serveur');
+                    }
+                });
+            })
+            .then(function () {
+                window.location.href = 'medecin?action=L';
+            })
+            .catch(function (err) {
+                alert('Suppression impossible : ' + err.message);
+            });
+        });
     });
 
     // Afficher / masquer le panneau de filtres

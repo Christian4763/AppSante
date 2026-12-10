@@ -133,8 +133,12 @@ public class Medecin {
       
         try {
             connexion = util.Utildb.connexion();
+            PreparedStatement pMax = connexion.prepareStatement("select coalesce(max(id), 0) + 1 from t_medecin");
+            ResultSet rsMax = pMax.executeQuery();
+            rsMax.next();
+            int nouvelId = rsMax.getInt(1);
             PreparedStatement p = connexion.prepareStatement(sql);
-            p.setInt(1, (findAll().size()+1));
+            p.setInt(1, nouvelId);
             p.setString(2, this.getNom());
             p.setString(3, this.getPrenom());
             p.setString(4, String.valueOf(this.getGenre()));
@@ -146,7 +150,7 @@ public class Medecin {
             p.executeUpdate();
             connexion.commit();
             if(!this.getSpecialites().isEmpty() || this.getSpecialites().size() > 0){
-                int lastInsertedId = findAll().size();
+                int lastInsertedId = nouvelId;
                 for (Specialite specialite : specialites) {
                     String sqll = "insert into t_medecin_spe (id_medecin, id_specialite) "
                 + "values (?, ?)";
@@ -164,6 +168,47 @@ public class Medecin {
             throw e;
         }finally{
             if(connexion != null){
+                connexion.close();
+            }
+        }
+    }
+
+    public static void delete(int id) throws Exception{
+        Connection connexion = null;
+        String sqlSpe = "delete from t_medecin_spe where id_medecin = ?";
+        String sql = "delete from t_medecin where id = ?";
+        String sqll = "update t_medecin set id = id-1 where id > ?";
+        String sqlSpeMaj = "update t_medecin_spe set id_medecin = id_medecin-1 where id_medecin > ?";
+
+        try {
+            connexion = util.Utildb.connexion();
+            // La renumérotation modifie des clés référencées par t_medecin_spe : contrôle suspendu le temps de la transaction
+            connexion.createStatement().execute("SET FOREIGN_KEY_CHECKS=0");
+            PreparedStatement ps = connexion.prepareStatement(sqlSpe);
+            ps.setInt(1, id);
+            ps.executeUpdate();
+            PreparedStatement p = connexion.prepareStatement(sql);
+            p.setInt(1, id);
+            p.executeUpdate();
+            PreparedStatement p1 = connexion.prepareStatement(sqll);
+            p1.setInt(1, id);
+            p1.executeUpdate();
+            PreparedStatement ps1 = connexion.prepareStatement(sqlSpeMaj);
+            ps1.setInt(1, id);
+            ps1.executeUpdate();
+            connexion.commit();
+        } catch (Exception e) {
+            if(connexion != null){
+                connexion.rollback();
+            }
+            throw e;
+        }finally{
+            if(connexion != null){
+                try {
+                    connexion.createStatement().execute("SET FOREIGN_KEY_CHECKS=1");
+                } catch (Exception ignore) {
+                    // la connexion est fermée juste après : la valeur ne persiste pas
+                }
                 connexion.close();
             }
         }

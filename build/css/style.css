@@ -158,6 +158,8 @@ a { color: var(--principale); }
 .btn:active { transform: scale(0.98); }
 .btn-secondaire { background: transparent; color: var(--texte); border-color: var(--bordure-champ); }
 .btn-secondaire:hover { background: var(--surface); }
+.btn-danger { background: var(--danger-clair); color: var(--danger); }
+.btn-danger:hover { background: var(--danger); color: var(--sur-principale); }
 
 .btn-icone {
     display: inline-flex; align-items: center; justify-content: center;
