@@ -173,29 +173,16 @@ public class Medecin {
         }
     }
 
-    public static void delete(int id) throws Exception{
+        public static void delete(int id) throws Exception{
         Connection connexion = null;
-        String sqlSpe = "delete from t_medecin_spe where id_medecin = ?";
-        String sql = "delete from t_medecin where id = ?";
-        String sqll = "update t_medecin set id = id-1 where id > ?";
-        String sqlSpeMaj = "update t_medecin_spe set id_medecin = id_medecin-1 where id_medecin > ?";
+        // Archivage : la ligne reste en base (les consultations gardent leur lien)
+        String sql = "update t_medecin set is_archived = true where id = ?";
 
         try {
-            connexion = util.Utildb.connexion();
-            // La renumérotation modifie des clés référencées par t_medecin_spe : contrôle suspendu le temps de la transaction
-            connexion.createStatement().execute("SET FOREIGN_KEY_CHECKS=0");
-            PreparedStatement ps = connexion.prepareStatement(sqlSpe);
-            ps.setInt(1, id);
-            ps.executeUpdate();
+            connexion = Utildb.connexion();
             PreparedStatement p = connexion.prepareStatement(sql);
             p.setInt(1, id);
             p.executeUpdate();
-            PreparedStatement p1 = connexion.prepareStatement(sqll);
-            p1.setInt(1, id);
-            p1.executeUpdate();
-            PreparedStatement ps1 = connexion.prepareStatement(sqlSpeMaj);
-            ps1.setInt(1, id);
-            ps1.executeUpdate();
             connexion.commit();
         } catch (Exception e) {
             if(connexion != null){
@@ -204,21 +191,25 @@ public class Medecin {
             throw e;
         }finally{
             if(connexion != null){
-                try {
-                    connexion.createStatement().execute("SET FOREIGN_KEY_CHECKS=1");
-                } catch (Exception ignore) {
-                    // la connexion est fermée juste après : la valeur ne persiste pas
-                }
                 connexion.close();
             }
         }
     }
 
     public static Medecin findById(int id) throws Exception {
+        return findById(id, false);
+    }
+
+    // Variante sans filtre d'archivage : sert a l'historique des consultations
+    public static Medecin findByIdAvecArchives(int id) throws Exception {
+        return findById(id, true);
+    }
+
+    private static Medecin findById(int id, boolean avecArchives) throws Exception {
         Medecin resultat = null;
         Connection connexion = null;
 
-        String sql = "SELECT * from t_medecin where id = ?";
+        String sql = "SELECT * from t_medecin where id = ?" + (avecArchives ? "" : " and is_archived = false");
         String sqll = "SELECT s.id, s.libelle FROM t_specialite s "
                 + "JOIN t_medecin_spe ms ON s.id = ms.id_specialite "
                 + "WHERE ms.id_medecin = ?";
@@ -265,7 +256,7 @@ public class Medecin {
 
     public static Vector<Medecin> findAll() throws Exception{
         Connection connexion = null;
-        String sql = "select * from t_medecin order by id";
+        String sql = "select * from t_medecin where is_archived = false order by id";
         String sqll = "SELECT s.id, s.libelle FROM t_specialite s "
                 + "JOIN t_medecin_spe ms ON s.id = ms.id_specialite "
                 + "WHERE ms.id_medecin = ?";
@@ -317,7 +308,7 @@ public class Medecin {
         String sql = "SELECT m.* FROM t_medecin m "
                 + "LEFT JOIN t_medecin_spe ms ON m.id = ms.id_medecin "
                 + "LEFT JOIN t_specialite s ON ms.id_specialite = s.id "
-                + "WHERE 1 = 1 ";
+                + "WHERE m.is_archived = false ";
         if(avecNom) {
             sql += " AND m.nom LIKE ?";
         }

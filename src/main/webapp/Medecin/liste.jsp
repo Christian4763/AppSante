@@ -162,7 +162,7 @@ List<Specialite> dispo = (List<Specialite>) request.getAttribute("specialites_di
         bouton.textContent = ouvert ? 'Réduire' : bouton.dataset.plus;
     });
 
-    // Suppression d'un médecin (les identifiants sont renumérotés : on recharge la liste)
+    // Suppression d'un médecin (on recharge la liste)
     document.querySelectorAll('.btn-supprimer').forEach(function (btn) {
         btn.addEventListener('click', function () {
             if (!confirm('Supprimer ce médecin ?')) return;

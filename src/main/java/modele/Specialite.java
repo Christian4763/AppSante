@@ -41,8 +41,12 @@ public class Specialite {
       
         try {
             connexion = util.Utildb.connexion();
+            PreparedStatement pMax = connexion.prepareStatement("select coalesce(max(id), 0) + 1 from t_specialite");
+            ResultSet rsMax = pMax.executeQuery();
+            rsMax.next();
+            int nouvelId = rsMax.getInt(1);
             PreparedStatement p = connexion.prepareStatement(sql);
-            p.setInt(1, (findAll().size()+1));
+            p.setInt(1, nouvelId);
             p.setString(2, this.getLibelle());
             p.executeUpdate();
             connexion.commit();

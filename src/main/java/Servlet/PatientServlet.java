@@ -1,9 +1,11 @@
 package Servlet;
 
+import modele.Consultation;
 import modele.Patient;
 import java.time.LocalDate;
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.util.List;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -85,6 +87,32 @@ public class PatientServlet extends HttpServlet {
                 req.getRequestDispatcher("liste.jsp").forward(req, res);
             } catch (Exception e) {
                 throw new ServletException("Erreur lors de la récupération des patients", e);
+            }
+        }
+        else if ("C".equals(action)) {
+            try {
+                int id = Integer.parseInt(req.getParameter("id"));
+                List<Consultation> consultations = Consultation.findByIdPatient(id);
+
+                res.setContentType("application/json");
+                res.setCharacterEncoding("UTF-8");
+
+                if (consultations == null) {
+                    res.setStatus(HttpServletResponse.SC_NOT_FOUND);
+                    res.getWriter().write("{\"erreur\":\"Aucune consultation\"}");
+                    return;
+                }
+
+                Gson g = new GsonBuilder()
+                    .registerTypeAdapter(LocalDate.class,
+                        (JsonSerializer<LocalDate>) (d, t, c) -> new JsonPrimitive(d.toString()))
+                    .create();
+                res.getWriter().write(g.toJson(consultations));
+            } catch (NumberFormatException e) {
+                res.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                res.getWriter().write("{\"erreur\":\"id invalide\"}");
+            } catch (Exception e) {
+                throw new ServletException("Erreur lors de la récupération des consultations", e);
             }
         }
         else if (action == null) {
