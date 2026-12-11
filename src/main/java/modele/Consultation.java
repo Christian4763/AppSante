@@ -17,8 +17,8 @@ public class Consultation {
     private float poids;
     private float temperature;
     private int BPM;
-    private int tension_systolique;
-    private int tension_diastolique;
+    private int tensionSystolique;
+    private int tensionDiastolique;
     private String symptomes;
     private String diagnostic;
 
@@ -48,11 +48,11 @@ public class Consultation {
     public int getBPM() {return BPM;}
     public void setBPM(int BPM) {this.BPM = BPM;}
 
-    public int getTension_systolique() {return tension_systolique;}
-    public void setTension_systolique(int tension_systolique) {this.tension_systolique = tension_systolique;}
+    public int getTensionSystolique() {return tensionSystolique;}
+    public void setTensionSystolique(int tensionSystolique) {this.tensionSystolique = tensionSystolique;}
 
-    public int getTension_diastolique() {return tension_diastolique;}
-    public void setTension_diastolique(int tension_diastolique) {this.tension_diastolique = tension_diastolique;}
+    public int getTensionDiastolique() {return tensionDiastolique;}
+    public void setTensionDiastolique(int tensionDiastolique) {this.tensionDiastolique = tensionDiastolique;}
 
     public String getSymptomes() {return symptomes;}
     public void setSymptomes(String symptomes) {this.symptomes = symptomes;}
@@ -61,7 +61,7 @@ public class Consultation {
     public void setDiagnostic(String diagnostic) {this.diagnostic = diagnostic;}
 
     // Constructeur avec validation : utilisé pour la création depuis le formulaire
-    public Consultation(Medecin medecin, Patient patient, Etablissement etablissement, LocalDate date, float poids, float temperature, int BPM, int tension_systolique, int tension_diastolique, String symptomes, String diagnostic) {
+    public Consultation(Medecin medecin, Patient patient, Etablissement etablissement, LocalDate date, float poids, float temperature, int BPM, int tensionSystolique, int tensionDiastolique, String symptomes, String diagnostic) {
         if(patient == null){
             throw new IllegalArgumentException("Le patient est obligatoire.");
         }
@@ -87,23 +87,23 @@ public class Consultation {
         if(BPM < 0){
             throw new IllegalArgumentException("Le BPM ne peut pas être négatif.");
         }
-        if(tension_systolique < 0){
+        if(tensionSystolique < 0){
             throw new IllegalArgumentException("La tension systolique ne peut pas être négative.");
         }
-        if(tension_diastolique < 0){
+        if(tensionDiastolique < 0){
             throw new IllegalArgumentException("La tension diastolique ne peut pas être négative.");
         }
         this.poids = poids;
         this.temperature = temperature;
         this.BPM = BPM;
-        this.tension_systolique = tension_systolique;
-        this.tension_diastolique = tension_diastolique;
+        this.tensionSystolique = tensionSystolique;
+        this.tensionDiastolique = tensionDiastolique;
         this.symptomes = symptomes;
         this.diagnostic = diagnostic;
     }
 
     // Constructeur avec id : utilisé par findAll() et findById() (données déjà validées en base)
-    public Consultation(int id, Medecin medecin, Patient patient, Etablissement etablissement, LocalDate date, float poids, float temperature, int BPM, int tension_systolique, int tension_diastolique, String symptomes, String diagnostic) {
+    public Consultation(int id, Medecin medecin, Patient patient, Etablissement etablissement, LocalDate date, float poids, float temperature, int BPM, int tensionSystolique, int tensionDiastolique, String symptomes, String diagnostic) {
         this.id = id;
         this.medecin = medecin;
         this.patient = patient;
@@ -112,8 +112,8 @@ public class Consultation {
         this.poids = poids;
         this.temperature = temperature;
         this.BPM = BPM;
-        this.tension_systolique = tension_systolique;
-        this.tension_diastolique = tension_diastolique;
+        this.tensionSystolique = tensionSystolique;
+        this.tensionDiastolique = tensionDiastolique;
         this.symptomes = symptomes;
         this.diagnostic = diagnostic;
     }
@@ -128,8 +128,8 @@ public class Consultation {
         System.out.println("|Poids               | " + this.getPoids());
         System.out.println("|Température         | " + this.getTemperature());
         System.out.println("|BPM                 | " + this.getBPM());
-        System.out.println("|Tension systolique  | " + this.getTension_systolique());
-        System.out.println("|Tension diastolique | " + this.getTension_diastolique());
+        System.out.println("|Tension systolique  | " + this.getTensionSystolique());
+        System.out.println("|Tension diastolique | " + this.getTensionDiastolique());
         System.out.println("|Symptômes           | " + this.getSymptomes());
         System.out.println("|Diagnostic          | " + this.getDiagnostic());
         System.out.println("____________________________________");
@@ -149,8 +149,8 @@ public class Consultation {
             p.setFloat(5, this.getPoids());
             p.setFloat(6, this.getTemperature());
             p.setInt(7, this.getBPM());
-            p.setInt(8, this.getTension_systolique());
-            p.setInt(9, this.getTension_diastolique());
+            p.setInt(8, this.getTensionSystolique());
+            p.setInt(9, this.getTensionDiastolique());
             p.setString(10, this.getSymptomes());
             p.setString(11, this.getDiagnostic());
             p.executeUpdate();
@@ -174,7 +174,7 @@ public class Consultation {
                         + "JOIN t_medecin m ON c.id_medecin = m.id "
                         + "JOIN t_patient p ON c.id_patient = p.id "
                         + "JOIN t_etablissement e ON c.id_etablissement = e.id "
-                        + "WHERE p.is_archived = false";
+                        + "WHERE p.is_archived = false ORDER BY c.id";
         try{
             connexion = Utildb.connexion();
             PreparedStatement p = connexion.prepareStatement(sql);
@@ -237,5 +237,103 @@ public class Consultation {
             }
         }
         return consultations;
+    }
+
+    public static Vector<Consultation> findByFilters(FiltreConsultation filtre) throws Exception {
+        Vector<Consultation> consultations = new Vector<Consultation>();
+        Connection connexion = null;
+        String sql = "SELECT * FROM t_consultation c "
+                + "JOIN t_medecin m ON c.id_medecin = m.id "
+                + "JOIN t_patient p ON c.id_patient = p.id "
+                + "JOIN t_etablissement e ON c.id_etablissement = e.id "
+                + "WHERE p.is_archived = false AND 1=1";
+        if (filtre.getIdMedecin() > 0) {
+            sql += " AND c.id_medecin = ?";
+        }
+        if (filtre.getIdPatient() > 0) {
+            sql += " AND c.id_patient = ?";
+        }
+        if (filtre.getIdEtablissement() > 0) {
+            sql += " AND c.id_etablissement = ?";
+        }
+        sql += " ORDER BY c.id";
+        try {
+            connexion = Utildb.connexion();
+            PreparedStatement ps = connexion.prepareStatement(sql);
+            int paramIndex = 1;
+            if (filtre.getIdMedecin() > 0) {
+                ps.setInt(paramIndex++, filtre.getIdMedecin());
+            }
+            if (filtre.getIdPatient() > 0) {
+                ps.setInt(paramIndex++, filtre.getIdPatient());
+            }
+            if (filtre.getIdEtablissement() > 0) {
+                ps.setInt(paramIndex++, filtre.getIdEtablissement());
+            }
+            try {
+                ResultSet rs = ps.executeQuery();
+                while (rs.next()) {
+                    Medecin medecin = Medecin.findByIdAvecArchives(rs.getInt("id_medecin"));
+                    Patient patient = Patient.findById(rs.getInt("id_patient"));
+                    Etablissement etablissement = Etablissement.findById(rs.getInt("id_etablissement"));
+                    LocalDate date = rs.getDate("date_consultation").toLocalDate();
+                    float poids = rs.getFloat("poids");
+                    float temperature = rs.getFloat("temperature");
+                    int BPM = rs.getInt("BPM");
+                    int tension_systolique = rs.getInt("tension_systolique");
+                    int tension_diastolique = rs.getInt("tension_diastolique");
+                    String symptomes = rs.getString("symptome");
+                    String diagnostic = rs.getString("diagnostic");
+                    Consultation consultation = new Consultation(rs.getInt("id"), medecin, patient, etablissement, date, poids, temperature, BPM, tension_systolique, tension_diastolique, symptomes, diagnostic);
+                    consultations.add(consultation);
+                }
+            }catch(Exception e){
+                throw e;
+            }
+        }catch(Exception e){
+            throw e;
+        }finally{
+            if(connexion != null){
+                connexion.close();
+            }
+        }
+        return consultations;
+    }
+
+    public static Consultation findById(int id) throws Exception {
+        Consultation consultation = null;
+        Connection connexion = null;
+        String sql = "SELECT * FROM t_consultation c "
+                + "JOIN t_medecin m ON c.id_medecin = m.id "
+                + "JOIN t_patient p ON c.id_patient = p.id "
+                + "JOIN t_etablissement e ON c.id_etablissement = e.id "
+                + "WHERE c.id = ? AND p.is_archived = false";
+        try {
+            connexion = Utildb.connexion();
+            PreparedStatement ps = connexion.prepareStatement(sql);
+            ps.setInt(1, id);
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                Medecin medecin = Medecin.findByIdAvecArchives(rs.getInt("id_medecin"));
+                Patient patient = Patient.findById(rs.getInt("id_patient"));
+                Etablissement etablissement = Etablissement.findById(rs.getInt("id_etablissement"));
+                LocalDate date = rs.getDate("date_consultation").toLocalDate();
+                float poids = rs.getFloat("poids");
+                float temperature = rs.getFloat("temperature");
+                int BPM = rs.getInt("BPM");
+                int tension_systolique = rs.getInt("tension_systolique");
+                int tension_diastolique = rs.getInt("tension_diastolique");
+                String symptomes = rs.getString("symptome");
+                String diagnostic = rs.getString("diagnostic");
+                consultation = new Consultation(rs.getInt("id"), medecin, patient, etablissement, date, poids, temperature, BPM, tension_systolique, tension_diastolique, symptomes, diagnostic);
+            }
+        } catch (Exception e) {
+            throw e;
+        } finally {
+            if (connexion != null) {
+                connexion.close();
+            }
+        }
+        return consultation;
     }
 }

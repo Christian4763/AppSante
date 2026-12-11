@@ -7,7 +7,7 @@ pageContext.setAttribute("navActif", "patient");
 
         <div class="panneau">
             <div class="panneau-corps">
-                <form action="patient" method="post" onsubmit="return verifier()">
+                <form action="<%= request.getContextPath() %>/Patient/patient" method="post" onsubmit="return verifier()">
 
                     <div class="form-row">
                         <div class="form-group">
@@ -59,7 +59,7 @@ pageContext.setAttribute("navActif", "patient");
 
                     <div class="form-actions">
                         <button type="submit" class="btn">Enregistrer</button>
-                        <a class="btn btn-secondaire" href="patient?action=L">Annuler</a>
+                        <a class="btn btn-secondaire" href="<%= request.getContextPath() %>/Patient/patient?action=L">Annuler</a>
                     </div>
                 </form>
             </div>

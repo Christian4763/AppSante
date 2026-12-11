@@ -6,7 +6,7 @@
 <%@ page import="modele.*" %>
 <%
 if(request.getAttribute("medecins") == null) {
-    response.sendRedirect("medecin?action=L");
+    response.sendRedirect(request.getContextPath() + "/Medecin/medecin?action=L");
     return;
 }
 Vector<Medecin> medecins = (Vector<Medecin>) request.getAttribute("medecins");
@@ -33,7 +33,7 @@ List<Specialite> dispo = (List<Specialite>) request.getAttribute("specialites_di
                 <div class="vide">
                     <strong>Aucun médecin pour le moment</strong>
                     Ajoutez votre premier médecin pour commencer.
-                    <p><a class="btn" href="<%= ctx %>/Medecin/medecin?action=S">Nouveau médecin</a></p>
+                    <p><a class="btn" href="<%= request.getContextPath() %>/Medecin/medecin?action=S">Nouveau médecin</a></p>
                 </div>
             </div>
         <% } else { %>
@@ -46,10 +46,10 @@ List<Specialite> dispo = (List<Specialite>) request.getAttribute("specialites_di
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>
                     Filtres<% if (filtreActif) { %> <span class="compteur"><%= nbFiltres %></span><% } %>
                 </button>
-                <a class="btn" href="<%= ctx %>/Medecin/medecin?action=S">Nouveau médecin</a>
+                <a class="btn" href="<%= request.getContextPath() %>/Medecin/medecin?action=S">Nouveau médecin</a>
             </div>
 
-            <form class="panneau panneau-filtres" id="panneau-filtres" action="medecin" method="get" <%= filtreActif ? "" : "hidden" %>>
+            <form class="panneau panneau-filtres" id="panneau-filtres" action="<%= request.getContextPath() %>/Medecin/medecin" method="get" <%= filtreActif ? "" : "hidden" %>>
                 <div class="panneau-corps">
                     <input type="hidden" name="action" value="F">
                     <div class="form-group">
@@ -69,7 +69,7 @@ List<Specialite> dispo = (List<Specialite>) request.getAttribute("specialites_di
                     </div>
                     <div class="form-actions">
                         <button type="submit" class="btn">Filtrer</button>
-                        <a class="btn btn-secondaire" href="medecin?action=L">Réinitialiser</a>
+                        <a class="btn btn-secondaire" href="<%= request.getContextPath() %>/Medecin/medecin?action=L">Réinitialiser</a>
                     </div>
                 </div>
             </form>
@@ -108,7 +108,7 @@ List<Specialite> dispo = (List<Specialite>) request.getAttribute("specialites_di
                                 <td>
                                     <div class="identite">
                                         <span class="avatar av-<%= medecin.getId() % 4 %>"><%= initiales(medecin.getNom(), medecin.getPrenom()) %></span>
-                                        <a href="medecin?action=D&id=<%= medecin.getId() %>"><%= esc(medecin.getNom()) %> <%= esc(medecin.getPrenom()) %></a>
+                                        <a href="<%= request.getContextPath() %>/Medecin/medecin?action=D&id=<%= medecin.getId() %>"><%= esc(medecin.getNom()) %> <%= esc(medecin.getPrenom()) %></a>
                                     </div>
                                 </td>
                                 <td><span class="badge g-<%= medecin.getGenre() %>"><%= genreLibelle(medecin.getGenre()) %></span></td>
@@ -131,7 +131,7 @@ List<Specialite> dispo = (List<Specialite>) request.getAttribute("specialites_di
                                 </td>
                                 <td class="discret"><%= telephone(medecin.getNumTel()) %></td>
                                 <td class="col-actions">
-                                    <a class="btn-icone" href="medecin?action=D&id=<%= medecin.getId() %>" aria-label="Voir la fiche" title="Voir la fiche">
+                                    <a class="btn-icone" href="<%= request.getContextPath() %>/Medecin/medecin?action=D&id=<%= medecin.getId() %>" aria-label="Voir la fiche" title="Voir la fiche">
                                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
                                     </a>
                                     <button type="button" class="btn-icone supprimer btn-supprimer" data-id="<%= medecin.getId() %>" aria-label="Supprimer" title="Supprimer">
@@ -167,7 +167,7 @@ List<Specialite> dispo = (List<Specialite>) request.getAttribute("specialites_di
         btn.addEventListener('click', function () {
             if (!confirm('Supprimer ce médecin ?')) return;
 
-            fetch('medecin', {
+            fetch('<%= request.getContextPath() %>/Medecin/medecin', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
                 body: 'action=S&id=' + encodeURIComponent(btn.dataset.id)
@@ -180,7 +180,7 @@ List<Specialite> dispo = (List<Specialite>) request.getAttribute("specialites_di
                 });
             })
             .then(function () {
-                window.location.href = 'medecin?action=L';
+                window.location.href = '<%= request.getContextPath() %>/Medecin/medecin?action=L';
             })
             .catch(function (err) {
                 alert('Suppression impossible : ' + err.message);

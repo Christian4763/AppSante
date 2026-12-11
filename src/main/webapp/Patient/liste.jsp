@@ -3,7 +3,7 @@
 <%@ page import="modele.*" %>
 <%
 if(request.getAttribute("patients") == null) {
-    response.sendRedirect("patient?action=L");
+    response.sendRedirect(request.getContextPath() + "/Patient/patient?action=L");
     return;
 }
 Vector<Patient> patients = (Vector<Patient>) request.getAttribute("patients");
@@ -18,7 +18,7 @@ pageContext.setAttribute("compte", String.valueOf(patients.size()));
                 <div class="vide">
                     <strong>Aucun patient pour le moment</strong>
                     Ajoutez votre premier patient pour commencer.
-                    <p><a class="btn" href="<%= ctx %>/Patient/form.jsp">Nouveau patient</a></p>
+                    <p><a class="btn" href="<%= request.getContextPath() %>/Patient/form.jsp">Nouveau patient</a></p>
                 </div>
             </div>
         <% } else { %>
@@ -27,7 +27,7 @@ pageContext.setAttribute("compte", String.valueOf(patients.size()));
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
                     <input type="text" id="filtre" placeholder="Rechercher un patient" aria-label="Rechercher un patient">
                 </div>
-                <a class="btn" href="<%= ctx %>/Patient/form.jsp">Nouveau patient</a>
+                <a class="btn" href="<%= request.getContextPath() %>/Patient/form.jsp">Nouveau patient</a>
             </div>
 
             <div class="panneau" id="panneau-liste">
@@ -42,13 +42,13 @@ pageContext.setAttribute("compte", String.valueOf(patients.size()));
                                 <td>
                                     <div class="identite">
                                         <span class="avatar av-<%= patient.getId() % 4 %>"><%= initiales(patient.getNom(), patient.getPrenom()) %></span>
-                                        <a href="patient?action=F&id=<%= patient.getId() %>"><%= esc(patient.getNom()) %> <%= esc(patient.getPrenom()) %></a>
+                                        <a href="<%= request.getContextPath() %>/Patient/patient?action=F&id=<%= patient.getId() %>"><%= esc(patient.getNom()) %> <%= esc(patient.getPrenom()) %></a>
                                     </div>
                                 </td>
                                 <td><span class="badge g-<%= patient.getGenre() %>"><%= genreLibelle(patient.getGenre()) %></span></td>
                                 <td class="discret"><%= telephone(patient.getNumTel()) %></td>
                                 <td class="col-actions">
-                                    <a class="btn-icone" href="patient?action=F&id=<%= patient.getId() %>" aria-label="Voir la fiche" title="Voir la fiche">
+                                    <a class="btn-icone" href="<%= request.getContextPath() %>/Patient/patient?action=F&id=<%= patient.getId() %>" aria-label="Voir la fiche" title="Voir la fiche">
                                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
                                     </a>
                                     <button type="button" class="btn-icone supprimer btn-supprimer" data-id="<%= patient.getId() %>" aria-label="Supprimer" title="Supprimer">
@@ -88,7 +88,7 @@ pageContext.setAttribute("compte", String.valueOf(patients.size()));
             if (!confirm('Supprimer ce patient ?')) return;
 
             const id = btn.dataset.id;
-            fetch('patient', {
+            fetch('<%= request.getContextPath() %>/Patient/patient', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
                 body: 'action=S&id=' + encodeURIComponent(id)

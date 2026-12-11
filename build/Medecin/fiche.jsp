@@ -5,7 +5,7 @@
 <%
 Medecin medecin = (Medecin) request.getAttribute("medecin");
 if (medecin == null) {
-    response.sendRedirect("medecin?action=L");
+    response.sendRedirect(request.getContextPath() + "/Medecin/medecin?action=L");
     return;
 }
 List<Specialite> specs = medecin.getSpecialites();
@@ -58,7 +58,7 @@ pageContext.setAttribute("navActif", "medecin");
                 </div>
 
                 <div class="form-actions" style="margin-top: 22px;">
-                    <a class="btn btn-secondaire" href="medecin?action=L">Retour à la liste</a>
+                    <a class="btn btn-secondaire" href="<%= request.getContextPath() %>/Medecin/medecin?action=L">Retour à la liste</a>
                     <button type="button" class="btn btn-danger" id="btn-supprimer" data-id="<%= medecin.getId() %>">Supprimer</button>
                 </div>
             </div>
@@ -69,7 +69,7 @@ pageContext.setAttribute("navActif", "medecin");
     document.getElementById('btn-supprimer').addEventListener('click', function () {
         if (!confirm('Supprimer ce médecin ?')) return;
 
-        fetch('medecin', {
+        fetch('<%= request.getContextPath() %>/Medecin/medecin', {
             method: 'POST',
             headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
             body: 'action=S&id=' + encodeURIComponent(this.dataset.id)
@@ -82,7 +82,7 @@ pageContext.setAttribute("navActif", "medecin");
             });
         })
         .then(function () {
-            window.location.href = 'medecin?action=L';
+            window.location.href = '<%= request.getContextPath() %>/Medecin/medecin?action=L';
         })
         .catch(function (err) {
             alert('Suppression impossible : ' + err.message);

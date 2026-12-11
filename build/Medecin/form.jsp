@@ -4,7 +4,7 @@
 <%
 List<Specialite> specialites = (List<Specialite>) request.getAttribute("specialites");
 if (specialites == null) {
-    response.sendRedirect("medecin?action=S");
+    response.sendRedirect(request.getContextPath() + "/Medecin/medecin?action=S");
     return;
 }
 pageContext.setAttribute("titrePage", "Nouveau médecin");
@@ -14,7 +14,7 @@ pageContext.setAttribute("navActif", "medecin");
 
         <div class="panneau">
             <div class="panneau-corps">
-                <form action="medecin" method="post" onsubmit="return verifier()">
+                <form action="<%= request.getContextPath() %>/Medecin/medecin" method="post" onsubmit="return verifier()">
 
                     <div class="form-row">
                         <div class="form-group">
@@ -80,7 +80,7 @@ pageContext.setAttribute("navActif", "medecin");
 
                     <div class="form-actions">
                         <button type="submit" class="btn">Enregistrer</button>
-                        <a class="btn btn-secondaire" href="medecin?action=L">Annuler</a>
+                        <a class="btn btn-secondaire" href="<%= request.getContextPath() %>/Medecin/medecin?action=L">Annuler</a>
                     </div>
                 </form>
             </div>

@@ -41,7 +41,7 @@ pageContext.setAttribute("navActif", "patient");
                 </div>
 
                 <div class="form-actions" style="margin-top: 22px;">
-                    <a class="btn btn-secondaire" href="patient?action=L">Retour à la liste</a>
+                    <a class="btn btn-secondaire" href="<%= request.getContextPath() %>/Patient/patient?action=L">Retour à la liste</a>
                 </div>
             </div>
         </div>

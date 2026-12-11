@@ -55,6 +55,44 @@ public class ConsultationServlet extends HttpServlet {
                 throw new ServletException("Erreur lors du traitement de la requête", e);
             }
         }
+        else if ("L".equals(action)) {
+            try{
+                req.setAttribute("consultations", Consultation.findAll());
+                req.setAttribute("medecins", Medecin.findAll());
+                req.setAttribute("patients", Patient.findAll());
+                req.setAttribute("etablissements", Etablissement.findAll());
+                req.getRequestDispatcher("liste.jsp").forward(req, res);
+
+            } catch (Exception e) {
+                throw new ServletException("Erreur lors du traitement de la requête", e);
+            }
+        }
+        else if ("F".equals(action)) {
+            try{
+                int idMedecin = Integer.parseInt(req.getParameter("medecin"));
+                int idPatient = Integer.parseInt(req.getParameter("patient"));
+                int idEtablissement = Integer.parseInt(req.getParameter("etablissement"));
+                FiltreConsultation filtre = new FiltreConsultation(idMedecin, idPatient, idEtablissement);
+                req.setAttribute("consultations", Consultation.findByFilters(filtre));
+                req.setAttribute("medecins", Medecin.findAll());
+                req.setAttribute("patients", Patient.findAll());
+                req.setAttribute("etablissements", Etablissement.findAll());
+                req.getRequestDispatcher("liste.jsp").forward(req, res);
+
+            } catch (Exception e) {
+                throw new ServletException("Erreur lors du traitement de la requête", e);
+            }
+        }
+        else if("D".equals(action)){
+            try{
+                int idConsultation = Integer.parseInt(req.getParameter("id"));
+                Consultation consultation = Consultation.findById(idConsultation);
+                req.setAttribute("consultation", consultation);
+                req.getRequestDispatcher("fiche.jsp").forward(req, res);
+            } catch (Exception e) {
+                throw new ServletException("Erreur lors du traitement de la requête", e);
+            }
+        }
     }
 
 }

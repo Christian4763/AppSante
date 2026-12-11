@@ -22,6 +22,14 @@
         <servlet-name>MedecinServlet</servlet-name>
         <url-pattern>/Medecin/medecin</url-pattern>
     </servlet-mapping>
+    <servlet>
+        <servlet-name>ConsultationServlet</servlet-name>
+        <servlet-class>Servlet.ConsultationServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>ConsultationServlet</servlet-name>
+        <url-pattern>/Consultation/consultation</url-pattern>
+    </servlet-mapping>
     <jsp-config>
         <jsp-property-group>
             <url-pattern>*.jsp</url-pattern>

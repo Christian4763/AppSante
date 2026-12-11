@@ -251,7 +251,7 @@ table.tableau { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
 
 label { margin-bottom: 6px; font-size: 0.85rem; font-weight: 600; }
 
-input[type="text"], input[type="date"], select, .recherche {
+input[type="text"], input[type="date"], input[type="number"], select, textarea, .recherche {
     width: 100%;
     padding: 10px 13px;
     border: 1px solid var(--bordure-champ);
@@ -262,7 +262,8 @@ input[type="text"], input[type="date"], select, .recherche {
 }
 input::placeholder { color: var(--texte-doux); }
 input:hover, select:hover { border-color: var(--texte-doux); }
-input:focus, select:focus { outline: none; border-color: var(--principale); box-shadow: var(--focus); }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--principale); box-shadow: var(--focus); }
+textarea { min-height: 90px; resize: vertical; }
 
 .form-actions { display: flex; gap: 10px; margin-top: 8px; }
 
